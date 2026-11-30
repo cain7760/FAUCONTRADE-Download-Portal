@@ -15,10 +15,15 @@ export function renderLoginDialog(t) {
   return `<dialog class="portal-login-dialog" id="portal-login-dialog" aria-labelledby="portal-login-title">
     <div class="portal-login-layout">
       <div class="portal-login-art" aria-hidden="true">
-        <img src="assets/portal-login-falcon.webp" width="1122" height="1402" alt="">
-        <div class="portal-recovery-art">
-          <div class="portal-recovery-falcon"></div>
-          <div class="portal-recovery-water"></div>
+        <div class="portal-login-scene">
+          <img src="assets/portal-login-falcon.webp" width="1122" height="1402" alt="">
+          <div class="portal-login-falcon">
+            <div class="portal-login-falcon-motion">
+              <div class="portal-login-falcon-shimmer"></div>
+              <div class="portal-login-falcon-eye"></div>
+            </div>
+          </div>
+          <div class="portal-login-water"></div>
         </div>
       </div>
       <section class="portal-login-access">

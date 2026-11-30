@@ -39,15 +39,135 @@
   }
 }
 
-.portal-login-art { position: relative; overflow: hidden; }
-.portal-recovery-art { display: none; }
-.portal-login-art img {
+/* Keep the skyline and reflection fixed while the falcon moves. */
+.portal-login-art {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #1c232d;
+}
+.portal-login-scene {
+  --login-art: url("assets/portal-login-falcon.webp");
+  --waterline: 87.8%;
+  position: absolute;
+  inset: 50% 0 auto;
+  translate: 0 -50%;
+}
+.portal-login-scene > img {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: contrast(.88) brightness(1.06);
+}
+.portal-login-falcon {
   position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center 65%;
+  background: linear-gradient(to right, #20242b, #25272c 48%, #1c2028);
+  mask-image: linear-gradient(to right, transparent, #000 8% 84%, transparent 96%),
+    linear-gradient(transparent 9%, #000 17% 70.6%, transparent 73%);
+  mask-composite: intersect;
+}
+.portal-login-falcon-motion {
+  position: absolute;
+  inset: 0;
+  translate: 0 -36px;
+}
+.portal-login-falcon-motion::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--login-art) center / 100% auto no-repeat;
+  filter: contrast(.88) brightness(1.06);
+  mask-image: linear-gradient(#000 70.4%, transparent 71.8%);
+}
+.portal-login-water {
+  position: absolute;
+  inset: var(--waterline) 0 0;
+  overflow: hidden;
+  mix-blend-mode: screen;
+  mask-image: linear-gradient(#000, rgb(0 0 0 / 64%) 54%, transparent);
+}
+.portal-login-water::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  aspect-ratio: 1122 / 1402;
+  background: var(--login-art) center / 100% auto no-repeat;
+  transform: scaleY(-.58);
+  transform-origin: center var(--waterline);
+  filter: contrast(1.16) blur(.85px);
+  opacity: .76;
+}
+.portal-login-water::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(transparent 0 2px, rgb(9 15 23 / 16%) 3px 4px),
+    linear-gradient(rgb(193 159 101 / 9%), rgb(105 134 170 / 7%) 54%, transparent);
+}
+.portal-login-art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to right, transparent 73%, rgb(0 0 0 / 30%)),
+    linear-gradient(180deg, rgb(42 42 42 / 32%), rgb(42 42 42 / 14%) 55%, transparent) top / 100% 36% no-repeat;
+}
+
+.portal-login-falcon-shimmer, .portal-login-falcon-eye { display: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .portal-login-falcon-motion { animation: portal-login-falcon-lift 2.4s linear infinite alternate; }
+  .portal-login-falcon-shimmer {
+    display: block;
+    position: absolute;
+    inset: 0;
+    background: var(--login-art) center / 100% auto no-repeat;
+    filter: contrast(1.43) brightness(1.47) saturate(1.08);
+    mix-blend-mode: lighten;
+    opacity: 0;
+    mask-image:
+      linear-gradient(110deg, transparent 40%, #000 48% 52%, transparent 60%),
+      radial-gradient(ellipse 42% 25% at 47% 48%, #000 74%, transparent);
+    mask-size: 260% 100%, 100% 100%;
+    mask-position: 100% 0, center;
+    mask-repeat: no-repeat;
+    mask-composite: intersect;
+    animation: portal-login-falcon-shimmer 5.5s linear .15s infinite;
+  }
+  .portal-login-falcon-eye {
+    display: block;
+    position: absolute;
+    /* Match the eye opening in the Customer login artwork. */
+    top: 35.65%;
+    left: 58.6%;
+    width: 10.7%;
+    height: 5.5%;
+    clip-path: polygon(2% 28%, 10% 14%, 26% 5%, 43% 6%, 60% 12%, 79% 23%, 99% 32%, 91% 50%, 78% 67%, 60% 86%, 43% 94%, 27% 95%, 14% 84%, 5% 67%);
+  }
+  .portal-login-falcon-eye::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 0 0 55% 53%;
+    background: linear-gradient(154deg, #10151c 21%, #25282a 73%, #796f5d);
+    transform-origin: center top;
+    animation: portal-login-falcon-blink 4s linear infinite;
+  }
+}
+@keyframes portal-login-falcon-lift {
+  from { transform: translateY(0); }
+  to { transform: translateY(-1.65%); }
+}
+@keyframes portal-login-falcon-blink {
+  0%, 40.5%, 48%, 100% { transform: scaleY(0); opacity: 0; }
+  42.6%, 43.95% { transform: scaleY(1); opacity: 1; }
+}
+@keyframes portal-login-falcon-shimmer {
+  from { mask-position: 100% 0, center; opacity: 0; }
+  5%, 46% { opacity: .95; }
+  54%, to { mask-position: 0 0, center; opacity: 0; }
 }
 
 .portal-login-access {
@@ -140,6 +260,7 @@ html:has(.portal-login-dialog[open]) { overflow: hidden; }
 @media (max-width: 1000px) {
   .portal-login-dialog { --panel-height: 640px; }
   .portal-login-access { padding-inline: 32px; }
+  .portal-login-scene { mask-image: linear-gradient(transparent, #000 12%, #000 94%, transparent); }
 }
 
 @media (max-width: 740px) {
@@ -159,78 +280,6 @@ html:has(.portal-login-dialog[open]) { overflow: hidden; }
   box-shadow: 0 24px 72px rgb(0 0 0 / 30%);
   font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
   font-synthesis: none;
-}
-
-.portal-login-dialog[data-recovery] .portal-login-art {
-  isolation: isolate;
-  background: #1c232d;
-}
-.portal-login-dialog[data-recovery] .portal-login-art img {
-  inset: 50% 0 auto;
-  height: auto;
-  translate: 0 -50%;
-  filter: contrast(.88) brightness(1.06);
-}
-/* Match the Customer login's resting falcon position and waterline. */
-.portal-login-dialog[data-recovery] .portal-recovery-art {
-  --recovery-art: url("assets/portal-login-falcon.webp");
-  --waterline: 87.8%;
-  display: block;
-  position: absolute;
-  inset: 50% 0 auto;
-  aspect-ratio: 1122 / 1402;
-  translate: 0 -50%;
-}
-.portal-recovery-falcon {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(to right, #20242b, #25272c 48%, #1c2028);
-  mask-image: linear-gradient(to right, transparent, #000 8% 84%, transparent 96%),
-    linear-gradient(transparent 9%, #000 17% 70.6%, transparent 73%);
-  mask-composite: intersect;
-}
-.portal-recovery-falcon::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  translate: 0 -36px;
-  background: var(--recovery-art) center / 100% auto no-repeat;
-  filter: contrast(.88) brightness(1.06);
-  mask-image: linear-gradient(#000 70.4%, transparent 71.8%);
-}
-.portal-recovery-water {
-  position: absolute;
-  inset: var(--waterline) 0 0;
-  overflow: hidden;
-  mix-blend-mode: screen;
-  mask-image: linear-gradient(#000, rgb(0 0 0 / 64%) 54%, transparent);
-}
-.portal-recovery-water::before {
-  content: "";
-  position: absolute;
-  inset: auto 0 0;
-  aspect-ratio: 1122 / 1402;
-  background: var(--recovery-art) center / 100% auto no-repeat;
-  transform: scaleY(-.58);
-  transform-origin: center var(--waterline);
-  filter: contrast(1.16) blur(.85px);
-  opacity: .76;
-}
-.portal-recovery-water::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background:
-    repeating-linear-gradient(transparent 0 2px, rgb(9 15 23 / 16%) 3px 4px),
-    linear-gradient(rgb(193 159 101 / 9%), rgb(105 134 170 / 7%) 54%, transparent);
-}
-.portal-login-dialog[data-recovery] .portal-login-art::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(to right, transparent 73%, rgb(0 0 0 / 30%)),
-    linear-gradient(180deg, rgb(42 42 42 / 32%), rgb(42 42 42 / 14%) 55%, transparent) top / 100% 36% no-repeat;
 }
 
 .portal-login-dialog[data-recovery] .portal-login-access h2 { line-height: 36px; }
