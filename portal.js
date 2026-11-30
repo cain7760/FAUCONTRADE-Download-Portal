@@ -13,10 +13,49 @@ const faqDestinations = [
   ['start', 'installation-help'],
 ];
 const requestedLanguage = new URLSearchParams(location.search).get('lang');
+const memberEditionKey = 'faucon-portal-edition';
 let language = resolveLanguage(requestedLanguage);
+let memberEdition = readMemberEdition();
 let renderedRoute = '';
 let releaseHome;
 let openLogin;
+
+function readMemberEdition() {
+  try {
+    return sessionStorage.getItem(memberEditionKey) === 'temporary' ? 'temporary' : 'full';
+  } catch {
+    return 'full';
+  }
+}
+
+function visibleMemberSection(hash) {
+  if (memberEdition === 'temporary' && hash === 'help') {
+    history.replaceState(history.state, '', '#contact');
+    return 'contact';
+  }
+  return hash;
+}
+
+function applyMemberEdition() {
+  const temporary = memberEdition === 'temporary';
+  app.querySelectorAll('[data-full-edition], [data-temporary-edition]').forEach(element => {
+    element.hidden = element.hasAttribute('data-full-edition') ? temporary : !temporary;
+  });
+  const button = app.querySelector('.edition-switch');
+  if (button) {
+    const { edition } = copy[language];
+    const label = temporary ? edition.full : edition.temporary;
+    button.textContent = label;
+    button.setAttribute('aria-label', edition.switchTo.replace('{edition}', label));
+  }
+}
+
+function syncCurrentSection() {
+  app.querySelectorAll('.site-nav a').forEach(link => {
+    if (link.hash === location.hash) link.setAttribute('aria-current','location');
+    else link.removeAttribute('aria-current');
+  });
+}
 
 function hasCustomerSession() {
   try {
@@ -37,7 +76,7 @@ function renderHeader(t, guest) {
         ${guest
           ? ''
           : `<nav class="site-nav" aria-label="${t.footer}">
-              ${sections.map((section, index) => `<a href="#${section}">${t.nav[index]}</a>`).join('')}
+              ${sections.map((section, index) => `<a href="#${section}"${section === 'help' ? ' data-full-edition' : ''}>${t.nav[index]}</a>`).join('')}
             </nav>`}
         <div class="language-control">${renderLanguageMenu(language, t.languageLabel)}</div>
       </div>
@@ -59,7 +98,7 @@ function readRoute() {
     const [, , chapter, entry] = hash.split('/');
     return { key: 'manual:' + chapter, chapter, entry };
   }
-  return { key:'home', entry:hash || 'home' };
+  return { key:'home', entry:visibleMemberSection(hash) || 'home' };
 }
 
 function scrollToMenuSection(target) {
@@ -95,14 +134,12 @@ function render({ preserveScroll = false, menuClick = false, keyboard = false } 
     else if (route.chapter) content = renderManual(t, route.chapter, faqDestinations);
     else content = renderHome(t, faqDestinations);
     app.innerHTML = renderHeader(t, guest) + content + (guest ? renderLoginDialog(t.loginDialog) : '');
+    if (!guest) applyMemberEdition();
     openLogin = guest ? bindLoginDialog(app.querySelector('#portal-login-dialog'), t.loginDialog, showMemberPortal) : undefined;
     releaseHome = route.chapter ? undefined : bindHome(app.querySelector('main'), t);
     renderedRoute = route.key;
   }
-  app.querySelectorAll('.site-nav a').forEach(link => {
-    if (link.hash === location.hash) link.setAttribute('aria-current','location');
-    else link.removeAttribute('aria-current');
-  });
+  syncCurrentSection();
   requestAnimationFrame(() => {
     if (preserveScroll) {
       window.scrollTo({ top:previousScroll, behavior:'instant' });
@@ -138,6 +175,19 @@ app.addEventListener('click', event => {
   const loginTrigger = event.target.closest('[data-portal-login]');
   if (loginTrigger) {
     openLogin?.(loginTrigger);
+    return;
+  }
+  const editionButton = event.target.closest('.edition-switch');
+  if (editionButton) {
+    const top = editionButton.getBoundingClientRect().top;
+    memberEdition = memberEdition === 'full' ? 'temporary' : 'full';
+    try {
+      sessionStorage.setItem(memberEditionKey, memberEdition);
+    } catch { /* Keep the selection in memory when storage is unavailable. */ }
+    visibleMemberSection(location.hash.slice(1));
+    applyMemberEdition();
+    syncCurrentSection();
+    window.scrollBy({ top: Math.round(editionButton.getBoundingClientRect().top - top), behavior: 'instant' });
     return;
   }
   const menuLink = event.target.closest('.site-nav a');
@@ -181,7 +231,7 @@ render();
 
 // WebKit supports round() for lengths, but cannot yet round an intrinsic label width in CSS.
 if (!CSS.supports('inline-size', 'calc-size(max-content, round(up, size, 1px))')) {
-  const selector = '.site-nav a, .language, .scene-choices button, .product-tabs button, .manual-actions button, .skip-link, .guide-link, .contact-methods > div, .benefit-heading h2, .journey-heading h4, .terminal-action span, .manual-actions a';
+  const selector = '.site-nav a, .language, .scene-choices button, .product-tabs button, .manual-actions button, .skip-link, .guide-link, .contact-methods > div, .benefit-heading h2, .journey-heading h4, .terminal-action span, .edition-switch, .manual-actions a';
   let pending = 0;
   function roundControls() {
     pending = 0;

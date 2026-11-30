@@ -67,7 +67,7 @@ function renderPanel(product, index) {
       </div>
       ${renderJourney(product)}
     </div>
-    <div class="guide-align"><a class="guide-link chapter-guide" href="#/manual/${isTrs ? 'trs' : 'options'}">${product.link}<span aria-hidden="true">↗</span></a></div>
+    <div class="guide-align" data-full-edition><a class="guide-link chapter-guide" href="#/manual/${isTrs ? 'trs' : 'options'}">${product.link}<span aria-hidden="true">↗</span></a></div>
   </article>`;
 }
 
@@ -100,7 +100,7 @@ function renderDemo(t) {
               aria-label="${t.demoDescriptions[index]}" muted loop playsinline preload="none"></video>
           </div>`).join('')}
       </div>
-      <a class="guide-link chapter-guide" href="#/manual/trs">${t.products[0].link}<span aria-hidden="true">↗</span></a>
+      <a class="guide-link chapter-guide" href="#/manual/trs" data-full-edition>${t.products[0].link}<span aria-hidden="true">↗</span></a>
     </div>
   </section>`;
 }
